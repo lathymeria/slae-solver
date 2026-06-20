@@ -8,8 +8,9 @@ import (
 )
 
 const (
-	epsilon       = 1e-5
-	maxIterations = 1000
+	epsilon             = 1e-5
+	maxIterations       = 100
+	divergenceThreshold = 1e10
 )
 
 type SeidelSolver struct{}
@@ -46,6 +47,20 @@ func (s *SeidelSolver) Solve(matrix *model.Matrix) *model.SolutionResult {
 
 		iterations++
 
+		isDivergent := false
+		for i := 0; i < n; i++ {
+			if math.IsNaN(xNew[i]) || math.IsInf(xNew[i], 0) || math.Abs(xNew[i]) > divergenceThreshold {
+				isDivergent = true
+				break
+			}
+		}
+
+		if isDivergent {
+			io.PrintWarning(fmt.Sprintf("Метод расходится (значения > 1e10). Остановка на шаге %d.", iterations))
+			io.PrintDivider()
+			return model.NewSolutionResult(xNew, iterations)
+		}
+
 		io.PrintStep(iterations, fmt.Sprintf("x = %v", xNew))
 		io.Pause()
 
@@ -64,7 +79,11 @@ func (s *SeidelSolver) Solve(matrix *model.Matrix) *model.SolutionResult {
 		copy(x, xNew)
 	}
 
-	io.PrintSuccess(fmt.Sprintf("Решение найдено за %d итераций.", iterations))
+	if iterations == maxIterations {
+		io.PrintWarning("Достигнуто максимальное число итераций. Сходимость не гарантируется.")
+	} else {
+		io.PrintSuccess(fmt.Sprintf("Решение найдено за %d итераций.", iterations))
+	}
 	io.PrintDivider()
 
 	return model.NewSolutionResult(xNew, iterations)
