@@ -96,6 +96,10 @@ func (s *SeidelSolver) Solve(matrix *model.Matrix) *model.SolutionResult {
 		copy(x, xNew)
 	}
 
+	if s.SilentLimit > 0 && iterations > s.SilentLimit && iterations < s.MaxIterations {
+		io.PrintStep(iterations, fmt.Sprintf("x = %v", xNew))
+	}
+
 	if iterations == s.MaxIterations {
 		io.PrintWarning("Достигнуто максимальное число итераций. Сходимость не гарантируется.")
 	} else {
