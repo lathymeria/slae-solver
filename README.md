@@ -1,6 +1,6 @@
 # SLAE Solver
 
-Консольная утилита на Go для численного решения систем линейных алгебраических уравнений (СЛАУ). В данный момент она находится в разработке.
+Консольная утилита на Go для численного решения систем линейных алгебраических уравнений (СЛАУ).
 
 ---
 
@@ -10,16 +10,50 @@
 
 ## Сборка
 
-Для Windows:
+Можно собрать все при помощи bash-скрипта build-releases.sh
 
+### Сборка по отдельности
+
+**Для Windows (64-bit и 32-bit):**
 ```bash
-go build -o slae-solver.exe
+# Современные 64-битные системы
+GOOS=windows GOARCH=amd64 go build -o slae-solver-win64.exe
+
+# Старые 32-битные системы
+GOOS=windows GOARCH=386 go build -o slae-solver-win32.exe
 ```
 
-Для Linux, Mac OS:
-
+**Для Linux (64-bit и 32-bit):**
 ```bash
-go build -o slae-solver
+# Современные 64-битные системы
+GOOS=linux GOARCH=amd64 go build -o slae-solver-linux64
+
+# Старые 32-битные системы
+GOOS=linux GOARCH=386 go build -o slae-solver-linux32
+```
+
+**Для macOS (OS X):**
+```bash
+# Для старых Mac на процессорах Intel
+GOOS=darwin GOARCH=amd64 go build -o slae-solver-mac-intel
+
+# Для новых Mac на процессорах Apple Silicon (M1/M2/M3)
+GOOS=darwin GOARCH=arm64 go build -o slae-solver-mac-arm
+```
+
+## Запуск через Docker
+
+Проект поддерживает запуск в минималистичном изолированном контейнере. База тестовых файлов уже "зашита" в образ, дополнительные тома (volumes) монтировать не нужно.
+
+**1. Сборка образа:**
+```bash
+docker build -t slae-solver .
+```
+
+**2. Запуск с тестовым файлом:**
+```bash
+# В образ уже встроена папка /test-data/
+docker run --rm slae-solver -f /test-data/txt-01-standard.txt
 ```
 
 ## Использование
@@ -35,6 +69,10 @@ slae-solver [опции]
 -r, --random <N> - решение случайной матрицы (где N - это её размер)
 
 -s, --step - включить пошаговый вывод (продолжение вычислений по нажатию Enter).
+
+-max-iter <число> - максимальное количество шагов для метода Зейделя (по умолчанию: 1000).
+
+-zss <число> - число шагов метода Зейделя, после которых начнется "тихий счет" без вывода матриц в консоль (0 - выводить все шаги).
 
 -h, --help - показать помощь
 
