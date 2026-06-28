@@ -7,16 +7,18 @@ import (
 	"slae-solver/model"
 )
 
-const (
-	epsilon             = 1e-5
-	maxIterations       = 100
-	divergenceThreshold = 1e10
-)
+const epsilon = 1e-5
 
-type SeidelSolver struct{}
+type SeidelSolver struct {
+	MaxIterations int
+	SilentLimit   int
+}
 
-func NewSeidelSolver() *SeidelSolver {
-	return &SeidelSolver{}
+func NewSeidelSolver(maxIter, silentLimit int) *SeidelSolver {
+	return &SeidelSolver{
+		MaxIterations: maxIter,
+		SilentLimit:   silentLimit,
+	}
 }
 
 func (s *SeidelSolver) Solve(matrix *model.Matrix) *model.SolutionResult {
@@ -30,7 +32,7 @@ func (s *SeidelSolver) Solve(matrix *model.Matrix) *model.SolutionResult {
 		io.PrintWarning("Матрица не обладает строгим диагональным преобладанием!")
 	}
 
-	for iterations < maxIterations {
+	for iterations < s.MaxIterations {
 		for i := 0; i < n; i++ {
 			sum1 := 0.0
 			sum2 := 0.0
@@ -47,22 +49,37 @@ func (s *SeidelSolver) Solve(matrix *model.Matrix) *model.SolutionResult {
 
 		iterations++
 
+		shouldPrint := s.SilentLimit == 0 || iterations <= s.SilentLimit || iterations == s.MaxIterations
+
+		if s.SilentLimit > 0 && iterations == s.SilentLimit+1 {
+			io.PrintInfo("Шагов слишком много для вывода в консоль! Остальные шаги будут посчитаны про себя. Для того, чтобы вывести шаги полностью, запустите с опцией -zss 0 (подробнее в --help).")
+		}
+
+		if shouldPrint {
+			io.PrintStep(iterations, fmt.Sprintf("x = %v", xNew))
+
+			if s.SilentLimit == 0 || iterations <= s.SilentLimit {
+				io.Pause()
+			}
+		}
+
 		isDivergent := false
 		for i := 0; i < n; i++ {
-			if math.IsNaN(xNew[i]) || math.IsInf(xNew[i], 0) || math.Abs(xNew[i]) > divergenceThreshold {
+			if math.IsNaN(xNew[i]) || math.IsInf(xNew[i], 0) {
 				isDivergent = true
 				break
 			}
 		}
 
 		if isDivergent {
-			io.PrintWarning(fmt.Sprintf("Метод расходится (значения > 1e10). Остановка на шаге %d.", iterations))
+			if !shouldPrint {
+
+				io.PrintStep(iterations, fmt.Sprintf("x = %v", xNew))
+			}
+			io.PrintWarning(fmt.Sprintf("Метод расходится (значения достигли бесконечности/NaN). Остановка на шаге %d.", iterations))
 			io.PrintDivider()
 			return model.NewSolutionResult(xNew, iterations)
 		}
-
-		io.PrintStep(iterations, fmt.Sprintf("x = %v", xNew))
-		io.Pause()
 
 		converge := true
 		for i := 0; i < n; i++ {
@@ -79,7 +96,7 @@ func (s *SeidelSolver) Solve(matrix *model.Matrix) *model.SolutionResult {
 		copy(x, xNew)
 	}
 
-	if iterations == maxIterations {
+	if iterations == s.MaxIterations {
 		io.PrintWarning("Достигнуто максимальное число итераций. Сходимость не гарантируется.")
 	} else {
 		io.PrintSuccess(fmt.Sprintf("Решение найдено за %d итераций.", iterations))

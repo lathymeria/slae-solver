@@ -40,7 +40,7 @@ func PrintComparisonTable(results []struct {
 	Name   string
 	Result *model.SolutionResult
 }, originalMatrix *model.Matrix) {
-	fmt.Println("\n=== Сводная таблица результатов ===")
+	fmt.Println("\n-- Сводная таблица результатов --")
 	fmt.Printf("%-30s | %-15s | %-20s\n", "Метод", "Число итераций", "Макс. невязка")
 	fmt.Println(strings.Repeat("-", 73))
 

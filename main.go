@@ -17,15 +17,28 @@ func main() {
 	var filePath string
 	var randomSize int
 	var stepByStep bool
+	var maxIter int
+	var zss int
 
 	flag.StringVar(&filePath, "f", "", "Путь к файлу (.txt, .csv, .json)")
 	flag.StringVar(&filePath, "file", "", "Путь к файлу")
 	flag.IntVar(&randomSize, "r", 0, "Сгенерировать случайную матрицу размера N")
 	flag.IntVar(&randomSize, "random", 0, "Сгенерировать случайную матрицу")
-	flag.BoolVar(&stepByStep, "s", false, "Пошаговый вывод")
-	flag.BoolVar(&stepByStep, "step", false, "Пошаговый вывод")
+	flag.BoolVar(&stepByStep, "s", false, "Пошаговый вывод (паузы)")
+	flag.BoolVar(&stepByStep, "step", false, "Пошаговый вывод (паузы)")
+
+	flag.IntVar(&maxIter, "max-iter", 1000, "Максимальное количество итераций для метода Зейделя")
+	flag.IntVar(&zss, "zss", 20, "Число итераций метода Зейделя, после которых начнется тихий счет (0 - выводить все)")
 
 	flag.Parse()
+
+	if maxIter <= 0 {
+		fmt.Println("Ошибка: максимальное количество шагов (-max-iter) должно быть больше 0.")
+		os.Exit(1)
+	}
+	if zss < 0 {
+		zss = 0
+	}
 
 	if filePath == "" && randomSize == 0 {
 		fmt.Println("Использование: slae-solver [опции]")
@@ -52,7 +65,8 @@ func main() {
 
 	gauss := solver.NewGaussSolver()
 	lu := solver.NewLUSolver()
-	seidel := solver.NewSeidelSolver()
+
+	seidel := solver.NewSeidelSolver(maxIter, zss)
 
 	results := []struct {
 		Name   string
