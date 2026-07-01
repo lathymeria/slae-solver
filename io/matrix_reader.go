@@ -3,6 +3,7 @@ package io
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"strconv"
 	"strings"
@@ -31,6 +32,11 @@ func ReadFromFile(filePath string) (*model.Matrix, error) {
 func readTxtOrCsv(filePath, delimiter string) (*model.Matrix, error) {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
+
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("указанный файл '%s' не найден", filePath)
+		}
+
 		return nil, err
 	}
 
@@ -66,6 +72,10 @@ func readTxtOrCsv(filePath, delimiter string) (*model.Matrix, error) {
 func readJson(filePath string) (*model.Matrix, error) {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
+
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("указанный файл '%s' не найден", filePath)
+		}
 		return nil, err
 	}
 
